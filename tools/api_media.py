@@ -922,7 +922,11 @@ FUNCTIONS = {
         Return out
     """),
     f"{SC}.GetSettingBool": setting_get("Bool", "asSetting"),
-    f"{SC}.GetSettingInt": setting_get("Int", "asSetting"),
+    f"{SC}.GetSettingInt": body(f"""
+        If asSetting == "iClimaxType"
+            Return 2
+        EndIf
+    """) + setting_get("Int", "asSetting"),
     f"{SC}.GetSettingFlt": setting_get("Flt", "asSetting"),
     f"{SC}.GetSettingStr": setting_get("Str", "asSetting"),
     f"{SC}.GetSettingIntA": setting_get("Int", 'asSetting + "." + n'),
@@ -1010,6 +1014,7 @@ PROPERTIES = {
     f"{SC}.Enabled": ["Return True"],
     f"{SC}.DebugMode": ['Return GetSettingBool("debug")'],
     f"{SC}.SeparateOrgasms": ["Return True"],
+    f"{SC}.ClimaxType": ["Return 2"],
     f"{BV}.Male": [f"Return {I}.VoiceGender(Name) == 0"],
     f"{BV}.Female": [f"Return {I}.VoiceGender(Name) == 1"],
     f"{BV}.Creature": [f"Return {I}.VoiceGender(Name) >= 2"],

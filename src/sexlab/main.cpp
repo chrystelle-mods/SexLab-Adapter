@@ -1,6 +1,7 @@
 #include "common/Arousal.h"
 #include "sexlab/Calm.h"
 #include "sexlab/FreeCamera.h"
+#include "sexlab/Listeners.h"
 #include "sexlab/Papyrus.h"
 #include "sexlab/Requests.h"
 #include "sexlab/Registry.h"
@@ -44,6 +45,7 @@ namespace
         case SKSE::MessagingInterface::kPostLoadGame:
             FreeCamera::InstallHooks();
             Arousal::Keep("KeepOStim");
+            Listeners::StopDuplicates();
             if (auto* vm = RE::BSScript::Internal::VirtualMachine::GetSingleton()) {
                 RE::BSTSmartPointer<RE::BSScript::IStackCallbackFunctor> callback;
                 vm->DispatchStaticCall("SexLabInterface", "OnGameLoaded", RE::MakeFunctionArguments(), callback);
@@ -52,6 +54,7 @@ namespace
         case SKSE::MessagingInterface::kNewGame:
             FreeCamera::InstallHooks();
             Arousal::Keep("KeepOStim");
+            Listeners::StopDuplicates();
             break;
         default:
             break;

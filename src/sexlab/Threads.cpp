@@ -3,6 +3,7 @@
 #include "sexlab/Actors.h"
 #include "sexlab/Calm.h"
 #include "sexlab/FreeCamera.h"
+#include "sexlab/Listeners.h"
 #include "sexlab/Requests.h"
 #include "sexlab/Translation.h"
 
@@ -254,6 +255,7 @@ namespace Threads
             }
             logger::info("Thread {}: OStim started thread {} with scene {}", tid, a_ostimId, GetScene(tid));
             if (auto* quest = GetQuest(tid)) {
+                Listeners::StopDuplicates();
                 CallGlobal("OnThreadStart", quest, std::vector<RE::Actor*>{ positions }, bool{ leadIn });
             }
         }
@@ -330,6 +332,7 @@ namespace Threads
             }
             logger::info("Thread {}: stage {} ({}){}{}", tid, stage, GetScene(tid), leadInEnded ? ", lead-in ended" : "", newActors.empty() ? "" : ", actors changed");
             if (auto* quest = GetQuest(tid)) {
+                Listeners::StopDuplicates();
                 CallGlobal("OnThreadStage", quest, RE::BSFixedString{ endEvent }, bool{ leadInEnded }, std::vector<RE::Actor*>{ newActors });
             }
         }
@@ -806,6 +809,7 @@ namespace Threads
                 leadIn = slot.leadIn = slot.active && !slot.sexual.value_or(true);
             }
             if (auto* quest = GetQuest(tid)) {
+                Listeners::StopDuplicates();
                 CallGlobal("OnThreadStart", quest, std::vector<RE::Actor*>{ copy }, bool{ leadIn });
             }
         });
