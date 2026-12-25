@@ -2,7 +2,7 @@ cmake_minimum_required(VERSION 3.21)
 
 project(
     SexLabAdapter
-    VERSION 1.1.2
+    VERSION 1.1.3
     DESCRIPTION "SexLab API for OStim users"
     LANGUAGES CXX)
 

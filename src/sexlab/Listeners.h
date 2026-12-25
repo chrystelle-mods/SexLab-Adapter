@@ -6,5 +6,6 @@
 // that also know a per-actor event.
 namespace Listeners
 {
-    void StopDuplicates();  // runs in the background; mods register again on load, so repeat it for each scene
+    void StopDuplicates();  // at scene start; runs in the background, once per game load
+    void Reset();           // mods register again on load
 }

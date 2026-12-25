@@ -28,10 +28,10 @@ namespace Listeners
 
         constexpr std::array kSceneEvents{ "OrgasmStart", "HookOrgasmStart" };
 
-        std::unordered_map<RE::BSFixedString, Events> known;  // only the running scan touches it
+        std::unordered_map<RE::BSFixedString, Events> known;  // scanLock
         std::unordered_set<std::string> reported;             // main thread
-        std::atomic<bool> running{ false };
-        std::atomic<bool> again{ false };
+        std::atomic<bool> done{ false };
+        std::mutex scanLock;
 
         class PexReader
         {
@@ -190,29 +190,28 @@ namespace Listeners
 
         void Run()
         {
-            do {
-                again = false;
-                const auto start = std::chrono::steady_clock::now();
-                const auto before = known.size();
-                const auto failed = ReadNewScripts();
-                auto matches = FindDuplicates();
-                if (known.size() != before) {
-                    logger::info("Checked {} scripts for orgasm listeners ({} unreadable) in {} ms", known.size() - before, failed,
-                        std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::steady_clock::now() - start).count());
-                }
-                if (!matches.empty()) {
-                    SKSE::GetTaskInterface()->AddTask([matches = std::move(matches)]() mutable { Stop(matches); });
-                }
-                running = false;
-            } while (again && !running.exchange(true));
+            std::scoped_lock guard{ scanLock };
+            const auto start = std::chrono::steady_clock::now();
+            const auto before = known.size();
+            const auto failed = ReadNewScripts();
+            auto matches = FindDuplicates();
+            logger::info("Looked for orgasm listeners in {} ms, read {} new scripts ({} unreadable)",
+                std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::steady_clock::now() - start).count(), known.size() - before, failed);
+            if (!matches.empty()) {
+                SKSE::GetTaskInterface()->AddTask([matches = std::move(matches)]() mutable { Stop(matches); });
+            }
         }
     }
 
     void StopDuplicates()
     {
-        again = true;
-        if (!running.exchange(true)) {
+        if (!done.exchange(true)) {
             std::thread(Run).detach();
         }
+    }
+
+    void Reset()
+    {
+        done = false;
     }
 }

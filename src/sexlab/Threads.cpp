@@ -332,7 +332,6 @@ namespace Threads
             }
             logger::info("Thread {}: stage {} ({}){}{}", tid, stage, GetScene(tid), leadInEnded ? ", lead-in ended" : "", newActors.empty() ? "" : ", actors changed");
             if (auto* quest = GetQuest(tid)) {
-                Listeners::StopDuplicates();
                 CallGlobal("OnThreadStage", quest, RE::BSFixedString{ endEvent }, bool{ leadInEnded }, std::vector<RE::Actor*>{ newActors });
             }
         }
